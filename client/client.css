@@ -1,0 +1,53 @@
+:root { --bg: #0e1f24; --card: #16323a; --line: #27505a; --text: #e8f3f1; --muted: #93b0ac; --accent: #2cc4b0; --amber: #e8a33d; --red: #e5654d; --green: #3ccf91; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.station { max-width: 760px; margin: 0 auto; padding: 22px 18px 40px; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.title { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+.conn { font-size: 13px; color: var(--muted); }
+.conn::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 7px; }
+.conn.ok::before { background: var(--green); }
+.conn.bad::before { background: var(--red); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+h1 { margin: 0 0 6px; font-size: 22px; }
+h2 { margin: 0 0 14px; font-size: 16px; color: var(--muted); font-weight: 600; }
+.badge { font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: #27505a; }
+.badge.free { background: #14513c; color: #8be8c0; }
+.badge.used { background: #5a3d12; color: #ffd08a; }
+.main-card { text-align: center; padding: 30px 22px; }
+.timer-label { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.timer { font-size: clamp(56px, 16vw, 104px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; margin: 4px 0 10px; }
+.timer.warn { color: var(--amber); }
+.timer.over { color: var(--red); }
+.bar-wrap { height: 10px; background: #0e1f24; border-radius: 6px; overflow: hidden; margin: 6px auto 4px; max-width: 520px; }
+.bar { height: 100%; width: 100%; background: var(--accent); transition: width 1s linear; }
+.bar.warn { background: var(--amber); }
+.bar.over { background: var(--red); }
+.overtime { color: var(--red); font-weight: 600; margin: 8px 0 0; }
+.info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 0; text-align: left; }
+.info div { background: #0e1f24; border-radius: 10px; padding: 10px 14px; }
+.info .wide { grid-column: 1 / -1; }
+dt { font-size: 12px; color: var(--muted); }
+dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.notice { padding: 14px 18px; border-radius: 12px; font-weight: 600; font-size: 17px; text-align: center; }
+.notice.warn { background: #4d3a0f; color: #ffd98a; border: 1px solid #8a6a1f; }
+.notice.over { background: #5a1f15; color: #ffb4a6; border: 1px solid #a3402e; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .65; } }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.tile { border-radius: 10px; padding: 12px; background: #0e1f24; border: 1px solid var(--line); font-weight: 600; }
+.tile small { display: block; font-weight: 500; margin-top: 3px; color: var(--muted); }
+.tile.free { border-color: #1f7a58; }
+.tile.free small { color: var(--green); }
+.tile.used small { color: var(--amber); }
+.tile.me { outline: 2px solid var(--accent); }
+.setup { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.setup .card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; }
+label { font-size: 14px; font-weight: 600; display: block; }
+select, input { width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #0e1f24; color: var(--text); }
+.btn { padding: 11px 16px; font: inherit; font-weight: 700; border: 0; border-radius: 8px; background: var(--accent); color: #05231f; cursor: pointer; }
+.err { color: var(--red); min-height: 18px; margin: 0; font-size: 14px; }
+.link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
+footer { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .notice.over { animation: none; } .bar { transition: none; } }

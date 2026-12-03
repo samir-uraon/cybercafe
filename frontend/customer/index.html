@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cyber Cafe · Book a Computer</title>
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="#top"><span class="logo">☕</span><span>Cyber<b>Cafe</b></span></a>
+    <nav class="main-nav">
+      <a href="#systems">Systems</a>
+      <a href="#current" class="auth-only hidden">My session</a>
+      <a href="#mybookings" class="auth-only hidden">My bookings</a>
+      <a href="#wallet" class="auth-only hidden">Wallet</a>
+    </nav>
+    <div class="head-actions">
+      <div id="guestBtns">
+        <button class="btn ghost" id="openLogin">Log in</button>
+        <button class="btn primary" id="openRegister">Register</button>
+      </div>
+      <div id="userBox" class="hidden">
+        <span id="userName"></span>
+        <span class="pill" id="userBalance"></span>
+        <button class="btn ghost sm" id="logoutBtn">Log out</button>
+      </div>
+      <a class="admin-link" href="/admin/">Admin</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <h1>Pick a system type. Choose your time. Pay &amp; play.</h1>
+        <p>Book a computer in three quick steps. Choose the type of system, type your start time and how long you need it, then pay.</p>
+        <ol class="steps">
+          <li><b>1</b> Choose a system type</li>
+          <li><b>2</b> Enter date, time and duration</li>
+          <li><b>3</b> Pay and book</li>
+        </ol>
+        <a class="btn primary big" href="#systems">See available systems</a>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <section id="current" class="card current hidden" aria-live="polite">
+      <div class="card-head"><h2>My session</h2><span id="curBadge" class="badge"></span></div>
+      <div id="curBody"></div>
+    </section>
+
+    <section id="systems" class="section">
+      <div class="section-head">
+        <div><h2>Computer systems</h2><p class="muted">Live availability. Updates every few seconds.</p></div>
+      </div>
+      <div id="sysGrid" class="sys-grid"><p class="muted">Loading systems…</p></div>
+    </section>
+
+    <section id="mybookings" class="section hidden">
+      <div class="section-head"><div><h2>My bookings</h2><p class="muted">Your recent sessions and payments.</p></div></div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>Date</th><th>System</th><th>Plan</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bkBody"></tbody>
+      </table></div>
+    </section>
+
+    <section id="wallet" class="section hidden">
+      <div class="section-head"><div><h2>My wallet</h2><p class="muted">Add money once, then pay for sessions in one tap.</p></div></div>
+      <div class="card wallet">
+        <div><span class="muted">Balance</span><strong id="walBalance">₹0</strong><small id="walMember"></small></div>
+        <button class="btn primary" id="openTopup">＋ Add money</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span>Cyber Cafe Management System</span>
+    <a href="/admin/">Admin login</a>
+  </footer>
+
+  <!-- Log in / Register -->
+  <dialog id="authDialog">
+    <div class="tabs">
+      <button class="tab active" data-tab="login" type="button">Log in</button>
+      <button class="tab" data-tab="register" type="button">Register</button>
+    </div>
+    <p id="authMsg" class="auth-msg hidden"></p>
+    <form id="loginForm" class="stack">
+      <label>Phone number <input type="tel" id="loginPhone" autocomplete="tel" required /></label>
+      <label>Password <input type="password" id="loginPass" autocomplete="current-password" required /></label>
+      <p class="form-error" id="loginErr"></p>
+      <button class="btn primary" type="submit">Log in</button>
+      <p class="muted small">Forgot your password? Ask at the counter to reset it.</p>
+    </form>
+    <form id="registerForm" class="stack hidden">
+      <label>Full name <input type="text" id="regName" autocomplete="name" required /></label>
+      <label>Phone number <input type="tel" id="regPhone" autocomplete="tel" required /></label>
+      <label>Password (min 6 characters) <input type="password" id="regPass" minlength="6" autocomplete="new-password" required /></label>
+      <p class="form-error" id="regErr"></p>
+      <button class="btn primary" type="submit">Create account</button>
+    </form>
+    <button class="close" id="authClose" type="button" aria-label="Close">×</button>
+  </dialog>
+
+  <!-- Book a system type -->
+  <dialog id="bookDialog">
+    <h2 id="bkTitle">Book a system</h2>
+    <p class="muted" id="bkSub"></p>
+
+    <h3>1. Select booking date and time</h3>
+    <label>Start date and time <input type="datetime-local" id="bkStart" required /></label>
+
+    <h3>2. Enter session duration</h3>
+    <div class="two">
+      <label>Hours <input type="number" id="bkHours" min="0" max="8" step="1" placeholder="--" /></label>
+      <label>Minutes <input type="number" id="bkMins" min="0" max="59" step="1" placeholder="--" /></label>
+    </div>
+
+    <h3>3. Booking summary</h3>
+    <div id="bkSummary" class="summary"></div>
+    <p class="avail" id="bkAvail"></p>
+
+    <h3>4. Choose payment method</h3>
+    <div id="bkMethods" class="methods"></div>
+    <p class="demo-note">Demo payments: no real money moves. Connect a payment gateway before going live.</p>
+    <label class="terms"><input type="checkbox" id="bkAgree" /> <span>I agree to the terms and conditions: the money paid for a booking cannot be refunded.</span></label>
+    <p class="form-error" id="bkErr"></p>
+
+    <div class="dialog-actions">
+      <button class="btn ghost" id="bkCancel" type="button">Close</button>
+      <button class="btn primary" id="bkConfirm" type="button">Pay &amp; book</button>
+    </div>
+  </dialog>
+
+  <!-- Add money -->
+  <dialog id="topupDialog">
+    <h2>Add money to wallet</h2>
+    <div class="chips" id="tpChips">
+      <button type="button" class="chip" data-amt="100">₹100</button>
+      <button type="button" class="chip" data-amt="200">₹200</button>
+      <button type="button" class="chip" data-amt="500">₹500</button>
+      <button type="button" class="chip" data-amt="1000">₹1000</button>
+    </div>
+    <label>Amount (₹) <input type="number" id="tpAmount" min="10" max="10000" step="1" value="200" /></label>
+    <p class="demo-note">Demo payment through UPI: no real money moves.</p>
+    <p class="form-error" id="tpErr"></p>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="tpCancel" type="button">Cancel</button>
+      <button class="btn primary" id="tpConfirm" type="button">Add money</button>
+    </div>
+  </dialog>
+
+  <script src="js/portal.js"></script>
+</body>
+</html>

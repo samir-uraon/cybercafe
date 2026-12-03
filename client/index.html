@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Station Monitor</title>
+  <link rel="stylesheet" href="client.css" />
+</head>
+<body>
+  <!-- One-time setup -->
+  <div id="setup" class="setup hidden">
+    <form id="setupForm" class="card">
+      <h1>Set up this station</h1>
+      <p class="muted">Choose which computer this is and enter the station key from the .env file.</p>
+      <label>This computer <select id="setupPc" required></select></label>
+      <label>Station key <input type="password" id="setupKey" required /></label>
+      <p id="setupErr" class="err"></p>
+      <button class="btn" type="submit">Save and start</button>
+    </form>
+  </div>
+
+  <div id="station" class="station hidden">
+    <header>
+      <div class="title"><span id="pcName">PC</span><span id="pcBadge" class="badge">…</span></div>
+      <div id="conn" class="conn">Connecting…</div>
+    </header>
+
+    <div id="notice" class="notice hidden" role="alert"></div>
+
+    <section class="card main-card">
+      <p id="stSub" class="muted"></p>
+      <p id="timerLabel" class="timer-label"></p>
+      <div id="timer" class="timer">--:--</div>
+      <div id="barWrap" class="bar-wrap hidden"><div id="bar" class="bar"></div></div>
+      <p id="overtime" class="overtime hidden"></p>
+
+      <dl id="info" class="info hidden">
+        <div><dt>Customer</dt><dd id="iCustomer">—</dd></div>
+        <div><dt>Plan</dt><dd id="iPlan">—</dd></div>
+        <div><dt>Started</dt><dd id="iStart">—</dd></div>
+        <div><dt>Rate</dt><dd id="iRate">—</dd></div>
+        <div class="wide"><dt>Charge so far</dt><dd id="iCharge">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Computer availability</h2>
+      <div id="board" class="board"></div>
+    </section>
+
+    <footer><button id="resetBtn" class="link">Change station settings</button></footer>
+  </div>
+
+  <script src="client.js"></script>
+</body>
+</html>

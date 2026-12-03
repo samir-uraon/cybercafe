@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin · Cyber Cafe Management</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* System matrix: one row per system type, one cell per system */
+    .matrix th, .matrix td { vertical-align: top; }
+    .matrix .type-name { font-size: 16px; }
+    .mx-cell { min-width: 128px; padding: 10px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 8px; background: #fff; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+    .mx-cell.busy { border-top-color: var(--amber); }
+    .mx-cell.reserved { border-top-color: #8c9bd6; }
+    .mx-cell small { color: var(--muted); }
+    .mx-empty { background: var(--paper); }
+  </style>
+</head>
+<body>
+  <!-- Sign in -->
+  <div id="loginView" class="login hidden">
+    <form id="loginForm" class="login-card">
+      <div class="brand-icon">☕</div>
+      <h1>Admin Login</h1>
+      <p class="muted">Cyber Cafe Management · staff only</p>
+      <label>Username <input type="text" id="loginUser" autocomplete="username" required /></label>
+      <label>Password <input type="password" id="loginPass" autocomplete="current-password" required /></label>
+      <p id="loginErr" class="form-error"></p>
+      <button class="btn primary" type="submit">Sign in</button>
+      <a class="muted" href="/">← Back to customer website</a>
+    </form>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">☕</span>
+        <div class="brand-text">Cyber<span>Cafe</span><small>Management</small></div>
+      </div>
+      <nav>
+        <a href="#dashboard" class="active"><i>▦</i> Dashboard</a>
+        <a href="#computers"><i>▣</i> Computers</a>
+        <a href="#sessions"><i>◷</i> Sessions</a>
+        <a href="#customers"><i>♙</i> Customers</a>
+        <a href="#services"><i>▤</i> Services</a>
+        <a href="#payments"><i>₹</i> Payments</a>
+        <a href="#plans" data-admin><i>◈</i> Plans</a>
+        <a href="#reports" data-admin><i>▥</i> Reports</a>
+        <a href="#users" data-admin><i>☰</i> Users</a>
+      </nav>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener">Customer website ↗</a>
+        <a href="/client/" target="_blank" rel="noopener">Station monitor app ↗</a>
+        <div id="userLabel"></div>
+        <button class="btn ghost sm" id="logoutBtn">Sign out</button>
+        <span>Local management system</span>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar" id="dashboard">
+        <div>
+          <p class="crumb">Cyber Cafe / Management</p>
+          <h1>Dashboard</h1>
+        </div>
+        <button class="btn ghost" id="refreshBtn">↻ Refresh</button>
+      </header>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="alertBar" class="alert-bar hidden" aria-live="polite"></div>
+
+      <section class="stats">
+        <div class="stat"><span>Total Computers</span><strong id="statTotal">0</strong><small>Registered devices</small></div>
+        <div class="stat"><span>Available</span><strong id="statAvailable">0</strong><small>Ready for use</small></div>
+        <div class="stat"><span>Active Sessions</span><strong id="statActive">0</strong><small>Currently running</small></div>
+        <div class="stat"><span>Today's Income</span><strong id="statIncome">₹0</strong><small>Completed sessions &amp; services</small></div>
+        <div class="stat"><span>Stations Online</span><strong id="statOnline">0</strong><small>Client app connected</small></div>
+        <div class="stat"><span>Awaiting Payment</span><strong id="statPending">0</strong><small>Counter bookings</small></div>
+      </section>
+
+      <section class="panel" id="computers">
+        <div class="panel-head">
+          <div><h2>Computer Stations</h2><p>Each row is one type of system. All systems in a row share the same hourly price.</p></div>
+          <button class="btn primary" id="toggleAddType" data-admin>＋ Add System Type</button>
+        </div>
+        <div class="table-wrap"><table class="matrix">
+          <thead id="matHead"></thead>
+          <tbody id="matBody"><tr><td class="empty">Loading...</td></tr></tbody>
+        </table></div>
+      </section>
+
+      <section class="grid-2">
+        <div class="panel" id="startSession">
+          <div class="panel-head"><div><h2>Start a Session</h2><p>Assign an available computer to a customer.</p></div></div>
+          <form id="sessionForm" class="stack">
+            <label>Computer <select id="sessPc" required></select></label>
+            <label>Customer name <input type="text" id="sessName" placeholder="Customer name" required /></label>
+            <label>Phone (optional) <input type="tel" id="sessPhone" placeholder="Phone number" /></label>
+            <label>Plan <select id="sessPlan"></select></label>
+            <label>Start time <input type="datetime-local" id="sessStart" required /></label>
+            <p class="muted" style="margin:-6px 0 0;font-size:13px">Type the time the customer started. The used time is typed when you end the session.</p>
+            <button class="btn primary" type="submit">▶ Start Session</button>
+          </form>
+        </div>
+
+        <div class="panel" id="recordService">
+          <div class="panel-head"><div><h2>Record a Service</h2><p>Printing, scanning, photocopying, etc.</p></div></div>
+          <form id="serviceForm" class="stack">
+            <label>Service name <input type="text" id="svcName" placeholder="e.g. Printout" required /></label>
+            <div class="two">
+              <label>Quantity <input type="number" id="svcQty" value="1" min="1" step="1" required /></label>
+              <label>Price per unit (₹) <input type="number" id="svcPrice" placeholder="0" min="0" step="0.5" required /></label>
+            </div>
+            <button class="btn primary" type="submit">＋ Save Service</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="sessions">
+        <div class="panel-head"><div><h2>Sessions &amp; Online Bookings</h2><p>Walk-in sessions, customer bookings, countdowns and billing.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Customer</th><th>Computer</th><th>Plan</th><th>Started</th><th>Duration</th><th>PC Charge</th><th>Extra</th><th>Total</th><th>Status / Action</th></tr></thead>
+          <tbody id="sessBody"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" id="customers">
+        <div class="panel-head"><div><h2>Customer Records</h2><p>Prepaid wallets and memberships. Customers are also saved from session entries.</p></div></div>
+        <form id="custForm" class="inline-form">
+          <input type="text" id="custName" placeholder="Customer name" required />
+          <input type="tel" id="custPhone" placeholder="Phone (optional)" />
+          <select id="custMembership"></select>
+          <button class="btn primary" type="submit">＋ Add Customer</button>
+        </form>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Customer ID</th><th>Name</th><th>Phone</th><th>Membership</th><th>Wallet</th><th>Registered</th><th>Action</th></tr></thead>
+          <tbody id="custBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" id="services">
+        <div class="panel-head"><div><h2>Recent Services</h2><p>Other cafe services recorded.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Service</th><th>Quantity</th><th>Unit Price</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="svcBody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" id="payments">
+        <div class="panel-head"><div><h2>Payments</h2><p>Every online payment, wallet payment, top-up and counter payment.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Customer</th><th>For</th><th>Method</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead>
+          <tbody id="payBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table></div>
+      </section>
+
+      <section class="grid-2 admin-block" id="plans" data-admin>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Time Packages</h2><p>Fixed-time plans with a countdown and alerts.</p></div></div>
+          <form id="pkgForm" class="inline-form">
+            <input type="text" id="pkgName" placeholder="Name, e.g. 1 hour" required />
+            <input type="number" id="pkgMinutes" placeholder="Minutes" min="1" step="1" required />
+            <input type="number" id="pkgPrice" placeholder="Price (₹)" min="0" step="0.5" required />
+            <button class="btn primary" type="submit">＋ Add</button>
+          </form>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Package</th><th>Minutes</th><th>Price</th><th>Action</th></tr></thead>
+            <tbody id="pkgBody"></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Memberships</h2><p>Discount applied to the PC charge.</p></div></div>
+          <form id="memForm" class="inline-form">
+            <input type="text" id="memName" placeholder="Name, e.g. Gold" required />
+            <input type="number" id="memDiscount" placeholder="Discount %" min="0" max="100" step="0.5" required />
+            <button class="btn primary" type="submit">＋ Add</button>
+          </form>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Membership</th><th>Discount</th><th>Action</th></tr></thead>
+            <tbody id="memBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="panel admin-block" id="reports" data-admin>
+        <div class="panel-head"><div><h2>Reports</h2><p>Income, computer usage and service-wise revenue.</p></div></div>
+        <form id="repForm" class="inline-form">
+          <label class="inline-label">From <input type="date" id="repFrom" required /></label>
+          <label class="inline-label">To <input type="date" id="repTo" required /></label>
+          <label class="inline-label">Income by
+            <select id="repPeriod"><option value="daily">Day</option><option value="weekly">Week</option><option value="monthly">Month</option></select>
+          </label>
+          <button class="btn primary" type="submit">Run report</button>
+        </form>
+        <div id="repSummary" class="stats small"></div>
+
+        <h3>Income <button class="btn ghost sm" data-csv="income">Download CSV</button></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Period</th><th>Sessions</th><th>Session income</th><th>Service income</th><th>Total</th><th></th></tr></thead>
+          <tbody id="repIncomeBody"><tr><td colspan="6" class="empty">Run the report to see results.</td></tr></tbody>
+        </table></div>
+
+        <h3>Computer usage <button class="btn ghost sm" data-csv="usage">Download CSV</button></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Computer</th><th>Sessions</th><th>Billed time</th><th>Active time (client)</th><th>Utilisation</th><th>Revenue</th></tr></thead>
+          <tbody id="repUsageBody"></tbody>
+        </table></div>
+
+        <h3>Service-wise revenue <button class="btn ghost sm" data-csv="services">Download CSV</button></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Service</th><th>Entries</th><th>Units</th><th>Revenue</th><th>Share</th></tr></thead>
+          <tbody id="repSvcBody"></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel admin-block" id="users" data-admin>
+        <div class="panel-head"><div><h2>Staff Accounts</h2><p>Admins manage everything. Cashiers run sessions, customers and services.</p></div></div>
+        <form id="userForm" class="inline-form">
+          <input type="text" id="userName" placeholder="Username" required />
+          <input type="password" id="userPass" placeholder="Password (min 6)" minlength="6" required />
+          <select id="userRole"><option value="cashier">Cashier</option><option value="admin">Admin</option></select>
+          <button class="btn primary" type="submit">＋ Add User</button>
+        </form>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Action</th></tr></thead>
+          <tbody id="userBody"></tbody>
+        </table></div>
+      </section>
+
+      <footer>Cyber Cafe Management System</footer>
+    </main>
+  </div>
+
+  <!-- End session & payment -->
+  <dialog id="payDialog">
+    <h2>End session</h2>
+    <div id="payBill"></div>
+    <label id="payUsedWrap">Used time (minutes)
+      <input type="number" id="payUsed" min="1" max="1440" step="1" placeholder="Type minutes, e.g. 90" />
+    </label>
+    <fieldset class="pay-methods" id="payMethods">
+      <legend>Payment</legend>
+      <label class="radio"><input type="radio" name="payMethod" value="cash" checked /> Cash / UPI at counter</label>
+      <label class="radio"><input type="radio" name="payMethod" value="wallet" id="payWallet" /> <span id="payWalletLabel">Prepaid wallet</span></label>
+    </fieldset>
+    <label class="radio"><input type="checkbox" id="payPrint" checked /> Print receipt</label>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="payCancel" type="button">Cancel</button>
+      <button class="btn primary" id="payConfirm" type="button">Confirm &amp; end session</button>
+    </div>
+  </dialog>
+
+  <!-- Add / edit system type -->
+  <dialog id="typeDialog">
+    <h2 id="typeTitle">Add system type</h2>
+    <form id="typeForm" class="stack">
+      <label>Type name <input type="text" id="typeName" placeholder="e.g. Gaming Desktop" maxlength="40" required /></label>
+      <label>Price per hour (₹) <input type="number" id="typeRate" min="0" step="0.5" required /></label>
+      <label id="typeCountWrap">Number of systems <input type="number" id="typeCount" min="0" max="50" step="1" value="1" /></label>
+      <div class="dialog-actions">
+        <button class="btn ghost" id="typeCancel" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit service -->
+  <dialog id="svcDialog">
+    <h2>Edit service</h2>
+    <form id="svcEditForm" class="stack">
+      <label>Service name <input type="text" id="editSvcName" required /></label>
+      <div class="two">
+        <label>Quantity <input type="number" id="editSvcQty" min="1" step="1" required /></label>
+        <label>Price per unit (₹) <input type="number" id="editSvcPrice" min="0" step="0.5" required /></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn ghost" id="svcEditCancel" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

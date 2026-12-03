@@ -1,0 +1,8 @@
+Files changed in this update (all other files are the same as before):
+  backend/common.js, backend/database.js, backend/portal.js, backend/server.js,
+  database/schema.sql,
+  frontend/admin/js/app.js,
+  frontend/customer/index.html, frontend/customer/js/portal.js, frontend/customer/css/portal.css
+
+Run:  npm install   then   npm start
+Old database is upgraded automatically (new 'scheduled' status and 'card' payment method). Keep database/cybercafe.db or delete it for a clean start.
